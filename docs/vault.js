@@ -1,7 +1,7 @@
 const enc=new TextEncoder()
 const decode=b=>new TextDecoder().decode(b)
 const vault=async name=>{
- const res=await fetch('vault/'+name+'.bin')
+ const res=await fetch('vault/'+name+'.bin?v=2')
  if(!res.ok)throw Error('download')
  return new Uint8Array(await res.arrayBuffer())
 }

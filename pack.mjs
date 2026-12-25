@@ -5,7 +5,7 @@ const get=name=>JSON.parse(read(source+name+'.json'))
 const filename='Spain-family-password.txt'
 if(!existsSync(filename)) write(filename,randomBytes(16).toString('hex').match(/.{4}/g).join('-'),{flag:'wx'})
 const password=read(filename,'utf8').trim().replace(/[-\s]/g,'').toLowerCase()
-if(!/^[a-f0-9]{32}$/.test(password))throw Error('Invalid family secret')
+if(!/^(?:[a-f0-9]{32}|[0-9]{4})$/.test(password))throw Error('Invalid family secret')
 const salt=randomBytes(16)
 const key=pbkdf2Sync(password,salt,600000,32,'sha256')
 function encrypt(name,bytes){
