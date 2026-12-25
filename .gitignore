@@ -1,0 +1,12 @@
+*
+!.gitignore
+!README.md
+!album.py
+!start.cmd
+!web/
+!web/index.html
+!web/app.js
+!web/style.css
+!web/manifest.webmanifest
+!web/sw.js
+!web/icon*.png
