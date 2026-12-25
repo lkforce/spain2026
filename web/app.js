@@ -12,6 +12,7 @@ const named=s=>s.replace(/[ABC]/g,c=>familyNames['ABC'.indexOf(c)]+' ')
 let plan={},all=[],items=[],day='',i=0,timer,map,marks=[],line,dates=[],timed=[]
 const pad=n=>String(n).padStart(2,'0')
 const label=d=>d?'DAY '+pad(1+(Date.parse(d)-Date.parse(dates[0]))/86400000):'날짜 미확인'
+const displayTime=p=>p.window||p.time||'시간 미확인'
 const stamp=p=>Date.parse(p.date+'T'+p.time+'Z')/1000
 const locationName=p=>p.place||p.gps?.join(', ')||'위치 미확인'
 const periods=['새벽','아침','오전','점심','오후','저녁','밤']
@@ -41,7 +42,7 @@ function thumb(p){
  return img
 }
 function prepare(){
- all.sort((a,b)=>(a.date||'9999')>(b.date||'9999')?1:(a.date||'9999')<(b.date||'9999')?-1:(a.time||'99').localeCompare(b.time||'99'))
+ all.sort((a,b)=>(a.date||'9999')>(b.date||'9999')?1:(a.date||'9999')<(b.date||'9999')?-1:(a.time||a.slot||'99').localeCompare(b.time||b.slot||'99'))
  dates=[...all.map(p=>p.date).filter(Boolean),...Object.keys(plan)].sort()
  options('family',['가족 전체','A','B','C','=A','=B','=C','=AB','=AC','=BC','=ABC','풍경','미분류'])
  options('period',['시간 전체',...periods,'시간 미확인'])
@@ -64,7 +65,7 @@ function rebuild(id){
  else for(const d of new Set(dates))add(d,label(d))
  }
  if(all.some(p=>!p.date))add('?','날짜 미확인')
- $('days').querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ $('days').scrollLeft=($('days').querySelector('.active')?.offsetLeft||0)-100
  $('film').replaceChildren(...items.map(thumb))
  timed=items.filter(p=>Number.isFinite(stamp(p)))
  $('range').min=timed.length?stamp(timed[0]):0
@@ -81,7 +82,7 @@ function draw(){
  items.forEach((p,j)=>{
   const key=p.date+locationName(p)
   if(key!==prev){
-   const el=button(paths,(p.time?.slice(0,5)||'—')+'  '+locationName(p),()=>show(j))
+   const el=button(paths,(p.time?.slice(0,5)||p.window||'—')+'  '+locationName(p),()=>show(j))
    el.dataset.start=j
    prev=key
   }
@@ -124,7 +125,7 @@ function show(j,overview=false){
     const frame=document.createElement('iframe')
     frame.title='Google Maps · '+locationName(p)
     frame.referrerPolicy='no-referrer'
-    frame.src='https://maps.google.com/maps?q='+encodeURIComponent(query)+'&z=15&hl=ko&output=embed'
+    frame.src='https://maps.google.com/maps?q='+encodeURIComponent(query)+'&z='+(p.wide?11:15)+'&hl=ko&output=embed'
     $('map').replaceChildren(frame)
     $('map').dataset.q=query
    }
@@ -133,9 +134,9 @@ function show(j,overview=false){
    $('map').textContent=p?'위치를 특정할 수 없는 사진입니다':'표시할 촬영 위치가 없습니다'
   }
  }
- $('byline').textContent=p?[named(p.tags||'미분류'),p.review?'분류 후보':'',p.adjusted?'시각 추정':''].filter(Boolean).join(' · '):''
+ $('byline').textContent=p?[named(p.tags||'미분류'),p.review?'분류 후보':'',p.note|| (p.adjusted?'시각 추정':'')].filter(Boolean).join(' · '):''
  $('viewer').replaceChildren()
- $('count').textContent=p?label(p.date)+' · '+p.date+' '+(p.time||'시간 미확인')+' · '+(i+1)+' / '+items.length:'OUR FAMILY JOURNEY'
+ $('count').textContent=p?label(p.date)+' · '+p.date+' '+displayTime(p)+' · '+(i+1)+' / '+items.length:'OUR FAMILY JOURNEY'
  $('title').textContent=p?locationName(p):all.length?'조건에 맞는 사진이 없습니다':'Spain 2026'
  for(const k of ['prev','next','play','edit'])$(k).disabled=!p
  $('range').disabled=!p||!timed.includes(p)||timed.length<2
@@ -182,7 +183,7 @@ for(const name of ['지도','일정','장소','가족','사진']){
  let date
  items.forEach((p,n)=>{
  if(date!==p.date){date=p.date;b.append(make('h3',label(date)+' '+date+' · '+(plan[date]||'')))}
- button(b,(p.time||'시간 미확인')+' · '+locationName(p),()=>{$('panel').close();show(n)})
+ button(b,displayTime(p)+' · '+locationName(p),()=>{$('panel').close();show(n)})
  })
  }else{
  const k=name==='가족'?'family':'place'
@@ -205,7 +206,7 @@ $('edit').onclick=()=>{
  const pair=gps.value.trim()?gps.value.split(',').map(Number):null
  if(pair&&(pair.length!==2||pair.some((n,j)=>!Number.isFinite(n)||Math.abs(n)>[90,180][j]||!gps.value.split(',')[j].trim())))return alert('좌표를 확인하세요')
  if(!/^(풍경|A?B?C?)$/.test(tags.value))return alert('가족 태그를 확인하세요')
- const data={review:false,estimate:gps.value===p.gps?.join(',')&&p.estimate,place:place.value.trim(),date:date.value,time:time.value,gps:pair,tags:tags.value}
+ const data={slot:null,window:null,note:null,adjusted:false,review:false,estimate:gps.value===p.gps?.join(',')&&p.estimate,place:place.value.trim(),date:date.value,time:time.value,gps:pair,tags:tags.value}
  localStorage.setItem(p.id,JSON.stringify(data));Object.assign(p,data)
  $('panel').close();prepare()
  })
@@ -241,8 +242,8 @@ function routeView(){
  for(const [idx,p] of items.entries()){
   if(!p.gps||!p.date)continue
   const last=visits.at(-1)
-  if(last&&last.place===locationName(p)&&last.date===p.date){last.end=p.time;last.count++;continue}
-  visits.push({date:p.date,place:locationName(p),gps:p.gps,time:p.time,end:p.time,count:1,idx})
+  if(last&&last.place===locationName(p)&&last.date===p.date){if(p.time)last.end=p.time;last.count++;continue}
+  visits.push({date:p.date,place:locationName(p),gps:p.gps,time:p.time||p.slot||"",end:p.time||p.slot||"",count:1,idx})
  }
  if(!visits.length){b.append('이 조건에는 위치와 날짜가 있는 사진이 없습니다.');return}
  b.append('번호를 누르면 사진과 지도가 함께 이동합니다. 점선은 방문 순서이며 실제 이동 경로는 확인되지 않았습니다.')
