@@ -24,17 +24,25 @@ async function loadPhoto(img,id){
 async function saveEdit(id,data){
  const iv=crypto.getRandomValues(new Uint8Array(12))
  const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id+'-edit')},albumKey,enc.encode(JSON.stringify(data)))
- localStorage.setItem('spain-'+id,JSON.stringify([...iv,...new Uint8Array(bytes)]))
+ const payload=JSON.stringify([...iv,...new Uint8Array(bytes)])
+ try{await editRecord(id,payload)}catch{localStorage.setItem('spain-'+id,payload);return}
+ localStorage.removeItem('spain-'+id)
 }
 async function restore(p){
  try{
-  const entry=localStorage.getItem('spain-'+p.id)
+  const legacy=localStorage.getItem('spain-'+p.id)
+  const entry=legacy||await editRecord(p.id)
   if(entry)Object.assign(p,JSON.parse(decode(await decrypt(albumKey,p.id+'-edit',new Uint8Array(JSON.parse(entry))))))
+  if(legacy){
+   await editRecord(p.id,legacy)
+   if(localStorage.getItem('spain-'+p.id)===legacy)localStorage.removeItem('spain-'+p.id)
+  }
  }catch{}
  return p
 }
 $('gate').onsubmit=async e=>{
  e.preventDefault()
+ if(!navigator.onLine){$('message').textContent='사진을 열려면 인터넷에 연결해 주세요.';return}
  const submit=$('enter')
  submit.disabled=true
  $('message').textContent='앨범을 여는 중입니다…'

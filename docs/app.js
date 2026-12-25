@@ -207,7 +207,8 @@ $('edit').onclick=()=>{
  if(pair&&(pair.length!==2||pair.some((n,j)=>!Number.isFinite(n)||Math.abs(n)>[90,180][j]||!gps.value.split(',')[j].trim())))return alert('좌표를 확인하세요')
  if(!/^(풍경|A?B?C?)$/.test(tags.value))return alert('가족 태그를 확인하세요')
  const data={slot:null,window:null,note:null,adjusted:false,review:false,estimate:gps.value===p.gps?.join(',')&&p.estimate,place:place.value.trim(),date:date.value,time:time.value,gps:pair,tags:tags.value}
- await saveEdit(p.id,data);Object.assign(p,data)
+ try{await saveEdit(p.id,data)}catch{alert('기기 저장 공간을 확인해 주세요. 변경 사항이 저장되지 않았습니다.');return}
+ Object.assign(p,data)
  $('panel').close();prepare()
  })
 }
@@ -217,7 +218,7 @@ $('settings').onclick=()=>{
  const speed=field(b,'사진당 초 ',localStorage.spainSpeed||3,'number')
  button(b,'저장',()=>{localStorage.spainSpeed=Math.max(1,+speed.value);$('panel').close()})
 }
-navigator.serviceWorker?.register('./sw.js')
+
 function routeView(){
  stop()
  const b=modal('동선 · 추정 위치')
