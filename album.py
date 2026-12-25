@@ -35,7 +35,7 @@ def metadata(im):
     return result
 
 def ingest(path):
-    if path.name.lower() != 'spain2026.zip':
+    if path.name.lower() not in ('spain2026.zip','spain_2026-1-001.zip'):
         raise ValueError('spain2026.zip only')
     DATA.mkdir(exist_ok=True)
     index = DATA/'album.json'
@@ -46,7 +46,10 @@ def ingest(path):
         for f in archive.infolist():
             if f.is_dir(): continue
             name = Path(f.filename)
-            if str(name.parent).lower() not in ('.','spain2026') or f.file_size>120_000_000:
+            if name.suffix.lower()=='.mp4':
+                report.append([f.filename,'video'])
+                continue
+            if str(name.parent).lower() not in ('.','spain2026','spain_2026') or f.file_size>120_000_000:
                 report.append([f.filename,'skipped'])
                 continue
             try:
