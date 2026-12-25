@@ -1,6 +1,6 @@
 const prefix='spain2026-shell-'
-const current=prefix+'3'
-const files=['./','app.js?v=3','vault.js?v=3','mobile.js?v=3','style.css?v=3','manifest.webmanifest?v=3','icon192.png?v=3','icon512.png?v=3','icon-maskable.png?v=3','icon-maskable192.png?v=3','cover.webp']
+const current=prefix+'4'
+const files=['./','app.js?v=3','vault.js?v=3','mobile.js?v=3','style.css?v=3','manifest.webmanifest?v=4','icon192.png?v=4','icon512.png?v=4','icon-maskable.png?v=4','icon-maskable192.png?v=4','cover.webp']
 const paths=new Set(files.map(file=>new URL(file,self.registration.scope).href))
 self.oninstall=e=>e.waitUntil((async()=>{
  const cache=await caches.open(current)
