@@ -13,3 +13,12 @@
 
 !docs/
 !docs/index.html
+!docs/.nojekyll
+!docs/*.js
+!docs/style.css
+!docs/icon*.png
+!docs/manifest.webmanifest
+!docs/vault/
+!docs/vault/*.bin
+!pack.mjs
+!.gitattributes

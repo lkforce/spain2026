@@ -1,0 +1,1 @@
+self.oninstall=()=>self.skipWaiting();self.onactivate=e=>e.waitUntil(self.clients.claim());self.onfetch=()=>{}
