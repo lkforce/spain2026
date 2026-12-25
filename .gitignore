@@ -10,3 +10,6 @@
 !web/manifest.webmanifest
 !web/sw.js
 !web/icon*.png
+
+!docs/
+!docs/index.html
