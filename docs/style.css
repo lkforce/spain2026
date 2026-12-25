@@ -4,3 +4,19 @@
 @media(max-width:760px){.atlas{height:33svh}#map{min-height:0}#summary{font-size:12px;padding-bottom:8px}#caption{font-size:11px;padding:7px}#title{font-size:14px}#byline{font-size:11px}#filters select{max-width:28%}#count{letter-spacing:0}#days{scrollbar-width:none}}
 [hidden]{display:none!important}#entry{min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#285273,#142b44 65%);color:#fff}#gate{width:min(86vw,360px);text-align:center}#gate h1{font: bold 36px Georgia;letter-spacing:.08em;margin:8px 0}#gate p{color:#e1e8ef;margin:0 0 38px}#gate label{display:block;text-align:left;font-size:14px}#gate input,#gate button{display:block;width:100%;padding:15px;margin:10px 0;font-size:16px}#enter{background:#b54b32;color:white;font-weight:bold}#message{min-height:48px;padding-top:12px}#lock{margin-left:auto}header nav{margin:auto}#viewer img{max-width:100%}
 @media(max-width:450px){header strong{font-size:18px}#lock,#settings{padding:7px}}
+#entry{padding:24px 16px;background:linear-gradient(135deg,#23415c,#0b192a)}
+.album-cover{display:grid;grid-template-columns:auto 1fr;align-items:center;overflow:hidden;border-radius:24px;background:#142b44;box-shadow:0 24px 64px #0004;width:min(960px,94vw)}
+.portrait{display:block;width:min(44vw,54svh,480px);height:auto}
+#gate{margin:auto;padding:36px 0 18px;width:min(80%,340px)}
+#gate h1{margin-top:0}
+#gate input{min-width:0}
+@media(max-width:720px){
+ #entry{padding:0;background:#142b44}
+ .album-cover{display:flex;flex-direction:column;border-radius:0;box-shadow:none;width:100%}
+ .portrait{width:min(100%,43svh);border-radius:0 0 18px 18px}
+ #gate{width:min(86%,360px);padding:20px 0 env(safe-area-inset-bottom)}
+ #gate h1{font-size:29px}
+ #gate p{margin-bottom:18px;font-size:14px}
+ #gate input,#gate button{padding:13px}
+ #message{min-height:32px;padding-top:0;font-size:14px}
+}
